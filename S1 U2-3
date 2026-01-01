@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科學溫習卡：單元 2 & 3 (含提示)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        /* Card Container */
+        .card-container {
+            width: 100%;
+            max-width: 650px;
+            height: 400px;
+            perspective: 1000px;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-radius: 1.5rem;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            text-align: center;
+        }
+
+        .card-front {
+            background: #ffffff;
+            border: 2px solid #e5e7eb;
+            color: #1f2937;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        /* Controls */
+        .btn {
+            transition: all 0.2s;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Hint Box */
+        .hint-box {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        .hint-box.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="text-center mb-8">
+        <div class="inline-block bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full mb-2">中一科學</div>
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-800">單元 2 & 3 重點溫習卡</h1>
+        <p class="text-gray-500 mt-2">點擊卡片翻轉查看答案 • 使用提示功能尋找課本出處</p>
+    </header>
+
+    <!-- Flashcard -->
+    <div class="card-container">
+        <div class="card" id="flashcard" onclick="flipCard()">
+            <!-- Front -->
+            <div class="card-face card-front">
+                <span class="absolute top-6 left-6 text-xs font-bold text-gray-400 tracking-widest">問題 QUESTION</span>
+                <span class="absolute top-6 right-6 text-xs font-bold text-blue-500" id="card-category">單元 2</span>
+                
+                <h2 id="card-q" class="text-2xl font-bold leading-relaxed">
+                    載入中...
+                </h2>
+                
+                <p class="absolute bottom-6 text-sm text-gray-400 animate-pulse">👆 點擊翻轉</p>
+            </div>
+
+            <!-- Back -->
+            <div class="card-face card-back">
+                <span class="absolute top-6 left-6 text-xs font-bold text-blue-200 tracking-widest">答案 ANSWER</span>
+                
+                <h2 id="card-a" class="text-2xl font-bold leading-relaxed">
+                    ...
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hint Section -->
+    <div class="w-full max-w-2xl flex flex-col items-center mb-8 h-16">
+        <div id="hint-display" class="hint-box bg-yellow-50 border border-yellow-200 text-yellow-800 px-6 py-3 rounded-lg shadow-sm flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span id="hint-text" class="font-medium">提示內容</span>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="flex flex-wrap gap-4 justify-center w-full max-w-2xl">
+        <button onclick="changeCard(-1)" class="btn bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 font-bold py-3 px-6 rounded-xl shadow-sm flex items-center gap-2">
+            ⬅️ 上一張
+        </button>
+
+        <button onclick="toggleHint()" class="btn bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-bold py-3 px-6 rounded-xl shadow-sm flex items-center gap-2">
+            💡 顯示提示
+        </button>
+
+        <button onclick="shuffleCards()" class="btn bg-purple-100 hover:bg-purple-200 text-purple-700 font-bold py-3 px-6 rounded-xl shadow-sm flex items-center gap-2">
+            🔀 洗牌
+        </button>
+
+        <button onclick="changeCard(1)" class="btn bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg flex items-center gap-2">
+            下一張 ➡️
+        </button>
+    </div>
+
+    <div class="mt-6 text-gray-400 font-mono text-sm">
+        Card <span id="current-idx">1</span> / <span id="total-count">40</span>
+    </div>
+
+    <script>
+        // Data derived strictly from user's PDFs
+        const cardsData = [
+            // --- Unit 2: Water (Based on scicent_ppt_2_unit_end_r_c.pdf) ---
+            { 
+                cat: "2.1 水循環", 
+                q: "水在自然界中以哪三種形態存在？", 
+                a: "固態 (冰)、液態 (水)、氣態 (水汽)。", 
+                hint: "翻閱筆記 2.1「水的三態」" 
+            },
+            { 
+                cat: "2.1 水循環", 
+                q: "水受熱變成水汽的過程稱為什麼？", 
+                a: "蒸發 (Evaporation)。", 
+                hint: "翻閱筆記 2.1「水的物態變化」表格" 
+            },
+            { 
+                cat: "2.1 水循環", 
+                q: "水汽遇冷變成小水點的過程稱為什麼？", 
+                a: "凝結 (Condensation)。", 
+                hint: "翻閱筆記 2.1「水的物態變化」表格" 
+            },
+            { 
+                cat: "2.1 水循環", 
+                q: "列出影響蒸發速率的四個因素。", 
+                a: "1. 溫度\n2. 濕度\n3. 空氣流通程度\n4. 暴露面積", 
+                hint: "翻閱筆記 2.1「影響蒸發速率的因素」" 
+            },
+            { 
+                cat: "2.3 溶解", 
+                q: "什麼是「溶解度」(Solubility)？", 
+                a: "溶質能溶解在固定分量溶劑中的「最大限量」。", 
+                hint: "翻閱筆記 2.3「溶解度」" 
+            },
+            { 
+                cat: "2.3 溶解", 
+                q: "增加溶解速率(溶得更快)的三個方法是什麼？", 
+                a: "1. 攪拌\n2. 提高溶劑溫度\n3. 增加溶質表面積 ", 
+                hint: "翻閱筆記 2.3「影響溶解速率的因素」" 
+            },
+            { 
+                cat: "2.3 溶解", 
+                q: "對於固體溶質，溫度越高，溶解度通常會怎樣？", 
+                a: "越高 (能溶解更多)。", 
+                hint: "翻閱筆記 2.3「溶解度」" 
+            },
+            { 
+                cat: "2.4 淨水", 
+                q: "天然水含有哪三類雜質？", 
+                a: "不可溶雜質、可溶雜質、微生物。", 
+                hint: "翻閱筆記 2.4「天然水的雜質」" 
+            },
+            { 
+                cat: "2.4 淨水", 
+                q: "「沉積法」主要能去除什麼雜質？", 
+                a: "較重的不可溶固體雜質 (如泥沙)。", 
+                hint: "翻閱筆記 2.4「淨化水的方法」" 
+            },
+            { 
+                cat: "2.4 淨水", 
+                q: "「過濾法」能去除水中的微生物嗎？", 
+                a: "不能。它只能去除不可溶的固體雜質。", 
+                hint: "翻閱筆記 2.4「過濾法」" 
+            },
+            { 
+                cat: "2.4 淨水", 
+                q: "哪種方法可以獲得「最純淨」的水 (去除所有雜質)？", 
+                a: "蒸餾法 (Distillation)。", 
+                hint: "翻閱筆記 2.4「蒸餾法」" 
+            },
+            { 
+                cat: "2.4 淨水", 
+                q: "列出三種殺死水中微生物的方法。", 
+                a: "1. 加氯消毒法\n2. 加入臭氧\n3. 使用紫外光", 
+                hint: "翻閱筆記 2.4「進一步處理」" 
+            },
+            { 
+                cat: "2.5 食水處理", 
+                q: "在香港食水處理過程中，加入「明礬」有什麼作用？", 
+                a: "凝聚雜質 (使懸浮微粒黏在一起，幫助沉澱)。", 
+                hint: "翻閱筆記 2.5「加入化學品」" 
+            },
+            { 
+                cat: "2.5 食水處理", 
+                q: "在香港食水處理過程中，加入「石灰」有什麼作用？", 
+                a: "調節水的酸鹼度 (pH)。", 
+                hint: "翻閱筆記 2.5「加入化學品」" 
+            },
+            { 
+                cat: "2.5 食水處理", 
+                q: "在香港食水處理過程中，加入「氟化物」有什麼作用？", 
+                a: "保護牙齒，防止蛀牙。", 
+                hint: "翻閱筆記 2.5「食水的進一步處理」" 
+            },
+            { 
+                cat: "2.6 水質指標", 
+                q: "哪種細菌的含量是用來顯示水是否受糞便污染的指標？", 
+                a: "大腸桿菌。", 
+                hint: "翻閱筆記 2.6「水質指標」" 
+            },
+
+            // --- Unit 3: Living Things (Based on scicent_ppt_3_2_r_c.pdf) ---
+            { 
+                cat: "3.1 生物特徵", 
+                q: "列出生物的七大特徵 。", 
+                a: "活動、呼吸、感應、生長、繁殖、排泄、攝取營養。", 
+                hint: "翻閱筆記 3.1「生物的重要功能」" 
+            },
+            { 
+                cat: "3.1 生物特徵", 
+                q: "生物分解食物以釋放能量的過程稱為什麼？", 
+                a: "呼吸作用 (Respiration)。", 
+                hint: "翻閱筆記 3.1「呼吸作用」" 
+            },
+            { 
+                cat: "3.2 動物分類", 
+                q: "動物根據有沒有「脊柱」，可分為哪兩大類？", 
+                a: "脊椎動物 和 無脊椎動物。", 
+                hint: "翻閱筆記 3.2「把動物分類」" 
+            },
+            { 
+                cat: "3.2 脊椎動物", 
+                q: "列出五類脊椎動物。", 
+                a: "魚類、兩棲類、爬行類、鳥類、哺乳類。", 
+                hint: "翻閱筆記 3.2「脊椎動物五大類」" 
+            },
+            { 
+                cat: "3.2 脊椎動物", 
+                q: "「魚類」的特徵是什麼？(列舉兩項)", 
+                a: "有濕滑的鱗片、用鰓呼吸、用鰭游泳、水中產卵、變溫。", 
+                hint: "翻閱筆記 3.2「魚類」" 
+            },
+            { 
+                cat: "3.2 脊椎動物", 
+                q: "「兩棲類」的皮膚有什麼特徵？", 
+                a: "皮膚濕滑，沒有鱗片。", 
+                hint: "翻閱筆記 3.2「兩棲類」" 
+            },
+            { 
+                cat: "3.2 脊椎動物", 
+                q: "「爬行類」的皮膚有什麼特徵？", 
+                a: "有乾硬的鱗片。", 
+                hint: "翻閱筆記 3.2「爬行類」" 
+            },
+            { 
+                cat: "3.2 脊椎動物", 
+                q: "「兩棲類」成體用什麼呼吸？", 
+                a: "肺 和 皮膚。", 
+                hint: "翻閱筆記 3.2「兩棲類」" 
+            },
+            { 
+                cat: "3.2 脊椎動物", 
+                q: "「鳥類」的獨特特徵是什麼？", 
+                a: "有羽毛、有喙 (無牙齒)。", 
+                hint: "翻閱筆記 3.2「鳥類」" 
+            },
+            { 
+                cat: "3.2 脊椎動物", 
+                q: "「哺乳類」的獨特特徵是什麼？", 
+                a: "有毛髮、有乳腺 (分泌乳汁哺育幼兒)。", 
+                hint: "翻閱筆記 3.2「哺乳類」" 
+            },
+            { 
+                cat: "3.2 脊椎動物", 
+                q: "鯨魚和海豚屬於哪一類動物？為什麼？", 
+                a: "哺乳類。因為牠們用肺呼吸，並會分泌乳汁哺育幼兒。", 
+                hint: "翻閱筆記 3.2「非一般的哺乳動物」" 
+            },
+            { 
+                cat: "3.2 脊椎動物", 
+                q: "蝙蝠屬於哪一類動物？為什麼？", 
+                a: "哺乳類。因為牠們有毛髮及會哺乳。", 
+                hint: "翻閱筆記 3.2「非一般的哺乳動物」" 
+            },
+            { 
+                cat: "3.2 脊椎動物", 
+                q: "哪兩類脊椎動物是「恆溫」的？", 
+                a: "鳥類 和 哺乳類。", 
+                hint: "翻閱筆記 3.2「脊椎動物特徵表」" 
+            },
+            { 
+                cat: "3.2 植物分類", 
+                q: "植物可根據有沒有「維管組織」分為哪兩類？", 
+                a: "維管植物 和 非維管植物。", 
+                hint: "翻閱筆記 3.2「維管植物與非維管植物」" 
+            },
+            { 
+                cat: "3.2 植物分類", 
+                q: "「非維管植物」(如苔蘚) 通常生長在什麼環境？為什麼？", 
+                a: "潮濕的地方。因為它們沒有根吸水，只靠表面吸取水分。", 
+                hint: "翻閱筆記 3.2「非維管植物」" 
+            },
+            { 
+                cat: "3.2 植物分類", 
+                q: "維管植物中的「維管組織」有什麼功能？", 
+                a: "1. 轉運水分和養分\n2. 支撐植物", 
+                hint: "翻閱筆記 3.2「維管組織」" 
+            },
+            { 
+                cat: "3.2 植物分類", 
+                q: "「蕨類」是如何繁殖的？", 
+                a: "利用孢子繁殖 (無種子)。", 
+                hint: "翻閱筆記 3.2「無種子植物」" 
+            },
+            { 
+                cat: "3.2 植物分類", 
+                q: "「有種子植物」可再分為哪兩類？", 
+                a: "有花植物 (被子植物) 和 無花植物 (裸子植物)。", 
+                hint: "翻閱筆記 3.2「有花植物與無花植物」" 
+            },
+            { 
+                cat: "3.2 植物分類", 
+                q: "松樹 (Pine) 屬於哪一類植物？種子在哪裡？", 
+                a: "無花植物 (裸子植物)。種子裸露在毬果 (Cones) 內。", 
+                hint: "翻閱筆記 3.2「無花植物」" 
+            },
+            { 
+                cat: "3.2 植物分類", 
+                q: "有花植物的種子通常被什麼包裹著？", 
+                a: "果實。", 
+                hint: "翻閱筆記 3.2「有花植物」" 
+            },
+            { 
+                cat: "3.2 分類工具", 
+                q: "科學家使用什麼工具來辨認生物？", 
+                a: "檢索表 (Biological Key)。", 
+                hint: "翻閱筆記 3.2「用檢索表分辨生物」" 
+            },
+            { 
+                cat: "3.2 應用", 
+                q: "分辨：這隻動物有脊骨，體溫不恆定，皮膚濕潤無鱗片。它是什麼？", 
+                a: "兩棲類。", 
+                hint: "翻閱筆記 3.2「檢索表練習」" 
+            },
+            { 
+                cat: "3.2 應用", 
+                q: "分辨：這棵植物有根莖葉，但不會開花，用孢子繁殖。它是什麼？", 
+                a: "蕨類 (維管、無種子植物)。", 
+                hint: "翻閱筆記 3.2「植物分類圖解」" 
+            }
+        ];
+
+        // State Management
+        let currentCardIndex = 0;
+        let isFlipped = false;
+        let isHintVisible = false;
+
+        // Elements
+        const cardElement = document.getElementById('flashcard');
+        const cardQ = document.getElementById('card-q');
+        const cardA = document.getElementById('card-a');
+        const cardCat = document.getElementById('card-category');
+        const currentIdxDisplay = document.getElementById('current-idx');
+        const totalCountDisplay = document.getElementById('total-count');
+        const hintBox = document.getElementById('hint-display');
+        const hintText = document.getElementById('hint-text');
+
+        // Initialization
+        totalCountDisplay.textContent = cardsData.length;
+        updateCardContent();
+
+        // Core Functions
+        function flipCard() {
+            cardElement.classList.toggle('flipped');
+            isFlipped = !isFlipped;
+        }
+
+        function changeCard(direction) {
+            // Reset state
+            if (isFlipped) flipCard();
+            hideHint();
+
+            // Delay content update slightly to allow flip back animation if needed
+            setTimeout(() => {
+                currentCardIndex += direction;
+
+                // Loop logic
+                if (currentCardIndex >= cardsData.length) currentCardIndex = 0;
+                if (currentCardIndex < 0) currentCardIndex = cardsData.length - 1;
+
+                updateCardContent();
+            }, 200);
+        }
+
+        function updateCardContent() {
+            const data = cardsData[currentCardIndex];
+            cardQ.innerText = data.q;
+            cardA.innerText = data.a;
+            cardA.style.whiteSpace = "pre-line"; // Handle line breaks
+            cardCat.innerText = data.cat;
+            hintText.innerText = data.hint;
+            currentIdxDisplay.textContent = currentCardIndex + 1;
+        }
+
+        function toggleHint() {
+            isHintVisible = !isHintVisible;
+            if (isHintVisible) {
+                hintBox.classList.add('visible');
+            } else {
+                hintBox.classList.remove('visible');
+            }
+        }
+
+        function hideHint() {
+            isHintVisible = false;
+            hintBox.classList.remove('visible');
+        }
+
+        function shuffleCards() {
+            // Fisher-Yates Shuffle
+            for (let i = cardsData.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cardsData[i], cardsData[j]] = [cardsData[j], cardsData[i]];
+            }
+            // Reset to first card after shuffle
+            currentCardIndex = 0;
+            if (isFlipped) flipCard();
+            hideHint();
+            updateCardContent();
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') flipCard();
+            if (e.code === 'ArrowRight') changeCard(1);
+            if (e.code === 'ArrowLeft') changeCard(-1);
+        });
+
+    </script>
+</body>
+</html>
